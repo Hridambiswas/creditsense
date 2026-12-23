@@ -1,0 +1,28 @@
+{
+  "rows": 32416,
+  "test_rows": 6484,
+  "default_rate": 0.2187,
+  "accuracy_always_no_default": 0.7813,
+  "models": {
+    "Logistic regression": {
+      "auc": 0.868,
+      "accuracy": 0.8691,
+      "f1_default": 0.655
+    },
+    "Random forest": {
+      "auc": 0.9288,
+      "accuracy": 0.9329,
+      "f1_default": 0.8247
+    },
+    "Gradient boosting": {
+      "auc": 0.9246,
+      "accuracy": 0.9286,
+      "f1_default": 0.8131
+    },
+    "Soft vote of all three": {
+      "auc": 0.9245,
+      "accuracy": 0.9295,
+      "f1_default": 0.8174
+    }
+  }
+}
