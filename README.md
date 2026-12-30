@@ -37,6 +37,10 @@ python evaluate.py
 pip install -r requirements.txt
 python train_model.py
 uvicorn main:app --reload
+
+# the tests, for both
+pip install pandas matplotlib pytest httpx
+pytest
 ```
 
 [`render.yaml`](render.yaml) holds the settings for deploying the API on Render.

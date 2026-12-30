@@ -21,7 +21,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 
-def main():
+def evaluate():
+    """Return the summary, and the ROC curve of each model."""
     df = pd.read_csv("credit_risk_dataset.csv").drop_duplicates()
     X, y = df.drop(columns="loan_status"), df["loan_status"]
     num = X.select_dtypes("number").columns.tolist()
@@ -37,9 +38,8 @@ def main():
 
     out = {"rows": len(df), "test_rows": len(yb), "default_rate": round(float(y.mean()), 4),
            "accuracy_always_no_default": round(float(1 - yb.mean()), 4), "models": {}}
-    fig, ax = plt.subplots(figsize=(5.4, 4.6))
-    colors = ["#8c959f", "#b8730a", "#0a5fbd", "#1f2328"]
-    for (name, model), color in zip(models.items(), colors):
+    curves = {}
+    for name, model in models.items():
         prep = ColumnTransformer([
             ("num", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), num),
             ("cat", OneHotEncoder(handle_unknown="ignore"), cat)])
@@ -48,12 +48,21 @@ def main():
                                "accuracy": round(accuracy_score(yb, p > 0.5), 4),
                                "f1_default": round(f1_score(yb, p > 0.5), 4)}
         fpr, tpr, _ = roc_curve(yb, p)
-        ax.plot(fpr, tpr, color=color, lw=1.8, label=f"{name} ({out['models'][name]['auc']:.3f})")
+        curves[name] = fpr, tpr
+    return out, curves
+
+
+def main():
+    out, curves = evaluate()
     os.makedirs("results", exist_ok=True)
     with open("results/evaluation.json", "w") as f:
         json.dump(out, f, indent=2)
     print(json.dumps(out, indent=2))
 
+    fig, ax = plt.subplots(figsize=(5.4, 4.6))
+    colors = ["#8c959f", "#b8730a", "#0a5fbd", "#1f2328"]
+    for (name, (fpr, tpr)), color in zip(curves.items(), colors):
+        ax.plot(fpr, tpr, color=color, lw=1.8, label=f"{name} ({out['models'][name]['auc']:.3f})")
     ax.plot([0, 1], [0, 1], color="#d1d9e0", lw=1)
     ax.set(xlabel="False positive rate", ylabel="True positive rate")
     ax.set_title("ROC on held-out loans (AUC)", loc="left", fontweight="bold")
