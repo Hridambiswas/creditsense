@@ -1,0 +1,47 @@
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.12"]   # 3.10 is what Render uses, see runtime.txt
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      # The steps from the README, on a fresh copy
+      - name: Install and train the model of the API
+        run: |
+          pip install -r requirements.txt
+          python train_model.py
+
+      - name: Start the service and ask it for a score
+        run: |
+          uvicorn main:app --port 8000 &
+          curl --silent --show-error --fail --retry 20 --retry-delay 1 --retry-connrefused \
+            http://localhost:8000/
+          curl --silent --show-error --fail http://localhost:8000/predict \
+            -H "Content-Type: application/json" \
+            -d '{"age": 32, "monthly_income": 4500, "debt_ratio": 0.38}'
+
+      - name: Run the tests
+        run: |
+          pip install pandas matplotlib pytest httpx
+          pytest -v
