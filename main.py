@@ -4,7 +4,10 @@ Deploy on Render (free tier)
 """
 
 from fastapi import FastAPI, HTTPException
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 import pickle
 import numpy as np
@@ -29,9 +32,19 @@ except FileNotFoundError:
     raise RuntimeError("model.pkl not found. Run train_model.py first.")
 
 
+@app.exception_handler(RequestValidationError)
+async def invalid_input(request, error):
+    """The usual 422 answer. It repeats the input, which fails for Infinity and NaN."""
+    try:
+        return await request_validation_exception_handler(request, error)
+    except ValueError:
+        detail = [{"type": e["type"], "loc": e["loc"], "msg": e["msg"]} for e in error.errors()]
+        return JSONResponse(status_code=422, content={"detail": detail})
+
+
 class CreditInput(BaseModel):
     age: int = Field(..., ge=18, le=100, description="Applicant age")
-    monthly_income: float = Field(..., ge=0, description="Monthly income in USD")
+    monthly_income: float = Field(..., ge=0, allow_inf_nan=False, description="Monthly income in USD")
     debt_ratio: float = Field(..., ge=0.0, le=1.0, description="Debt-to-income ratio (0–1)")
 
 
