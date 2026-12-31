@@ -136,7 +136,7 @@ def render_phone(score=None, category=None, debt_ratio=None, color="#ffffff"):
         debt_str = f"{debt_ratio*100:.1f}%"
         cat_str = category
         needle_opacity = "1"
-        model_str = "Random Forest CV"
+        model_str = "Fixed formula"
 
     phone_html = f"""<div class="phone-mockup">
 <div class="phone-title">AI Credit Report</div>
@@ -161,7 +161,7 @@ def render_phone(score=None, category=None, debt_ratio=None, color="#ffffff"):
 <span class="detail-value">{debt_str}</span>
 </div>
 <div class="detail-row">
-<span class="detail-label">Model Used</span>
+<span class="detail-label">Scored by</span>
 <span class="detail-value" style="color: #0ce688;">{model_str}</span>
 </div>
 </div>
@@ -198,8 +198,9 @@ with tab1:
         phone_placeholder = st.empty()
         if submit:
             phone_placeholder.markdown(render_phone(), unsafe_allow_html=True)
-            with st.spinner("Analyzing parameters through Random Forest..."):
+            with st.spinner("Calculating the score..."):
                 time.sleep(1.2)
+            # A formula for the demo, not a trained model.
             debt_ratio = debt / max(income, 1)
             base_score = 780
             penalty_past_due = (int(past_due) if past_due != "4+" else 5) * 55
