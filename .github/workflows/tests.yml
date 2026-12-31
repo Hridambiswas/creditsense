@@ -43,5 +43,5 @@ jobs:
 
       - name: Run the tests
         run: |
-          pip install pandas matplotlib pytest httpx
+          pip install pandas matplotlib pytest httpx streamlit seaborn
           pytest -v
