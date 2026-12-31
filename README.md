@@ -40,13 +40,17 @@ pip install -r requirements.txt
 python train_model.py
 uvicorn main:app --reload
 
-# the demo page
-pip install streamlit pandas matplotlib seaborn
-streamlit run frontend_app.py
-
-# the tests, for all three
-pip install pandas matplotlib pytest httpx streamlit seaborn
+# the tests, for both
+pip install pandas matplotlib pytest httpx
 pytest
+```
+
+The demo page needs its own environment, because Streamlit and the service want different versions of Starlette:
+
+```bash
+pip install streamlit pandas scikit-learn matplotlib seaborn pytest
+streamlit run frontend_app.py
+pytest tests/test_frontend.py
 ```
 
 [`render.yaml`](render.yaml) holds the settings for deploying the API on Render.
