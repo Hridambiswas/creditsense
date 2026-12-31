@@ -27,3 +27,9 @@ def test_the_score_does_not_claim_to_come_from_a_model(page):
     assert "739</p>" in text
     assert "Fixed formula" in text
     assert "Random Forest CV" not in text
+
+
+def test_the_comparison_says_that_its_data_is_made_up(page):
+    assert any("made up" in note.value for note in page.info)
+    assert "optimally balances" not in _text(page)
+    assert "README" in _text(page)
