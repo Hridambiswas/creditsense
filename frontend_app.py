@@ -136,7 +136,7 @@ def render_phone(score=None, category=None, debt_ratio=None, color="#ffffff"):
         debt_str = f"{debt_ratio*100:.1f}%"
         cat_str = category
         needle_opacity = "1"
-        model_str = "Random Forest CV"
+        model_str = "Fixed formula"
 
     phone_html = f"""<div class="phone-mockup">
 <div class="phone-title">AI Credit Report</div>
@@ -161,7 +161,7 @@ def render_phone(score=None, category=None, debt_ratio=None, color="#ffffff"):
 <span class="detail-value">{debt_str}</span>
 </div>
 <div class="detail-row">
-<span class="detail-label">Model Used</span>
+<span class="detail-label">Scored by</span>
 <span class="detail-value" style="color: #0ce688;">{model_str}</span>
 </div>
 </div>
@@ -198,8 +198,9 @@ with tab1:
         phone_placeholder = st.empty()
         if submit:
             phone_placeholder.markdown(render_phone(), unsafe_allow_html=True)
-            with st.spinner("Analyzing parameters through Random Forest..."):
+            with st.spinner("Calculating the score..."):
                 time.sleep(1.2)
+            # A formula for the demo, not a trained model.
             debt_ratio = debt / max(income, 1)
             base_score = 780
             penalty_past_due = (int(past_due) if past_due != "4+" else 5) * 55
@@ -221,6 +222,8 @@ with tab2:
     st.markdown('<h1 class="title-gradient" style="font-size:2.5rem; margin-bottom: 20px;">Model Analysis & Comparison</h1>', unsafe_allow_html=True)
     st.markdown("<p style='color:#8C9BAB;'>Comparison of 3 Machine Learning Algorithms specifically requested in Chapter 4 & 5 of the Capstone Mini Project Guidelines.</p>", unsafe_allow_html=True)
     
+    st.info("These 2,000 applicants are made up, and so are their defaults.")
+
     st.divider()
     
     # Graphs Section
@@ -273,4 +276,4 @@ with tab2:
             st.pyplot(fig)
             
     st.divider()
-    st.markdown("**Conclusion:** The **Random Forest Classifier** was selected for the live predictor because it optimally balances Accuracy and Recall, reducing the risk of incorrectly classifying high-risk profiles.")
+    st.markdown("**What this shows:** very little about real loans. The labels follow a simple rule, so all three models find it almost perfectly. `evaluate.py` compares them on a real dataset, and the README lists those results.")
