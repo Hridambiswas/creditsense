@@ -43,5 +43,23 @@ jobs:
 
       - name: Run the tests
         run: |
-          pip install pandas matplotlib pytest httpx streamlit seaborn
+          pip install pandas matplotlib pytest httpx
           pytest -v
+
+  # On its own, as Streamlit brings a newer Starlette than the service can use
+  page:
+    name: Demo page
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run the page without a browser
+        run: |
+          pip install streamlit pandas scikit-learn matplotlib seaborn pytest
+          pytest -v tests/test_frontend.py
