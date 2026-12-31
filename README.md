@@ -23,6 +23,8 @@ POST /predict   {"age": 32, "monthly_income": 4500, "debt_ratio": 0.38}
 
 It returns `credit_score` (0 to 100), `risk_level`, `summary` and the `factors` behind it.
 
+[`frontend_app.py`](frontend_app.py) is a demo page. It doesn't call the service: its score comes from a fixed formula, and its model comparison uses made up applicants.
+
 ## Run it
 
 ```bash
@@ -38,8 +40,12 @@ pip install -r requirements.txt
 python train_model.py
 uvicorn main:app --reload
 
-# the tests, for both
-pip install pandas matplotlib pytest httpx
+# the demo page
+pip install streamlit pandas matplotlib seaborn
+streamlit run frontend_app.py
+
+# the tests, for all three
+pip install pandas matplotlib pytest httpx streamlit seaborn
 pytest
 ```
 
